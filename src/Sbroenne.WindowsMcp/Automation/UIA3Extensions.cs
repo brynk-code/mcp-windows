@@ -151,6 +151,22 @@ public static class UIA3Extensions
     }
 
     /// <summary>
+    /// Gets the cached password-field state.
+    /// </summary>
+    public static bool GetCachedIsPassword(this UIA.IUIAutomationElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        try
+        {
+            return element.CachedIsPassword != 0;
+        }
+        catch (COMException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Gets the cached native window handle.
     /// </summary>
     public static nint GetCachedNativeWindowHandle(this UIA.IUIAutomationElement element)
@@ -272,6 +288,22 @@ public static class UIA3Extensions
         catch (COMException)
         {
             return 0;
+        }
+    }
+
+    /// <summary>
+    /// Gets whether the element is a password field.
+    /// </summary>
+    public static bool IsPassword(this UIA.IUIAutomationElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        try
+        {
+            return element.CurrentIsPassword != 0;
+        }
+        catch (COMException)
+        {
+            return false;
         }
     }
 

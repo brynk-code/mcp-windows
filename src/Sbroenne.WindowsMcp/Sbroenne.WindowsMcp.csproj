@@ -47,6 +47,10 @@
     <PackageReference Include="Interop.UIAutomationClient" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="typing-runtime-settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Windows Forms is enabled via UseWindowsForms; no WPF dependency needed -->
 
 </Project>

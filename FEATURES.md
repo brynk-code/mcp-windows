@@ -1,10 +1,10 @@
-# Windows MCP Features
+﻿# Windows MCP Features
 
 Comprehensive documentation of all Windows MCP tools, actions, and configuration options.
 
-## 🎯 The Approach: Semantic First, Fallback When Needed
+## ðŸŽ¯ The Approach: Semantic First, Fallback When Needed
 
-Windows MCP uses the **Windows UI Automation API** as the primary interaction method. This gives AI agents semantic understanding of applications — finding elements by name, type, and state rather than parsing screenshots.
+Windows MCP uses the **Windows UI Automation API** as the primary interaction method. This gives AI agents semantic understanding of applications â€” finding elements by name, type, and state rather than parsing screenshots.
 
 ### Token Optimization
 
@@ -48,9 +48,9 @@ Every tool is tested with **real AI models** using [pytest-aitest](https://githu
 
 **Why LLM testing matters:**
 
-- **Tool descriptions must be LLM-friendly** — If the AI misunderstands a parameter, it fails silently
-- **Response formats affect reasoning** — Structured hints guide the LLM to correct next steps
-- **Edge cases surface quickly** — Real models find ambiguities that unit tests miss
+- **Tool descriptions must be LLM-friendly** â€” If the AI misunderstands a parameter, it fails silently
+- **Response formats affect reasoning** â€” Structured hints guide the LLM to correct next steps
+- **Edge cases surface quickly** â€” Real models find ambiguities that unit tests miss
 
 LLM tests run as part of every release. See [CONTRIBUTING.md](CONTRIBUTING.md#llm-integration-tests) for how to run them yourself.
 
@@ -101,7 +101,7 @@ LLM tests run as part of every release. See [CONTRIBUTING.md](CONTRIBUTING.md#ll
 
 ---
 
-## � App (`app`)
+## ï¿½ App (`app`)
 
 Launch applications and get their window handles for subsequent operations.
 
@@ -124,13 +124,13 @@ Launch applications and get their window handles for subsequent operations.
 ### Example
 
 ```
-app(programPath='notepad.exe') → handle='123456'
+app(programPath='notepad.exe') â†’ handle='123456'
 ui_type(windowHandle='123456', text='Hello World')
 ```
 
 ---
 
-## �🔍 UI Find (`ui_find`)
+## ï¿½ðŸ” UI Find (`ui_find`)
 
 Find and discover UI elements by name, type, or automation ID.
 
@@ -158,7 +158,7 @@ Find and discover UI elements by name, type, or automation ID.
 
 ---
 
-## 🖱️ UI Click (`ui_click`)
+## ðŸ–±ï¸ UI Click (`ui_click`)
 
 Click buttons, tabs, checkboxes, and other interactive elements.
 
@@ -183,7 +183,7 @@ Click buttons, tabs, checkboxes, and other interactive elements.
 
 ---
 
-## ⌨️ UI Type (`ui_type`)
+## âŒ¨ï¸ UI Type (`ui_type`)
 
 Type text into edit controls and text fields.
 
@@ -208,7 +208,7 @@ Type text into edit controls and text fields.
 
 ---
 
-## 📖 UI Read (`ui_read`)
+## ðŸ“– UI Read (`ui_read`)
 
 Read text from elements using UI Automation or OCR.
 
@@ -232,7 +232,7 @@ Read text from elements using UI Automation or OCR.
 
 ---
 
-## 💾 File Save (`file_save`)
+## ðŸ’¾ File Save (`file_save`)
 
 Save files via Save As dialog. Handles the entire save workflow: triggers save, waits for dialog, fills path, confirms. **English Windows only** (detects English dialog titles and button text).
 
@@ -241,7 +241,7 @@ Save files via Save As dialog. Handles the entire save workflow: triggers save, 
 | Parameter | Description | Required |
 |-----------|-------------|----------|
 | `windowHandle` | Target window handle (the app window, not a dialog) | Yes |
-| `filePath` | File path to save to (e.g., 'C:\\Users\\User\\file.txt') | No |
+| `filePath` | File path to save to (e.g., 'C:\\Users\\dudei\\file.txt') | No |
 
 ### Capabilities
 
@@ -253,7 +253,7 @@ Save files via Save As dialog. Handles the entire save workflow: triggers save, 
 
 ---
 
-## 🖱️ Mouse Control
+## ðŸ–±ï¸ Mouse Control
 
 Control mouse input on Windows with full multi-monitor and DPI awareness.
 
@@ -283,7 +283,7 @@ Control mouse input on Windows with full multi-monitor and DPI awareness.
 
 ---
 
-## ⌨️ Keyboard Control
+## âŒ¨ï¸ Keyboard Control
 
 Control keyboard input on Windows with Unicode support.
 
@@ -337,7 +337,7 @@ Control keyboard input on Windows with Unicode support.
 
 ---
 
-## 🪟 Window Management
+## ðŸªŸ Window Management
 
 Control windows on the Windows desktop. Use `app` tool to launch applications, then use this tool to manage the windows.
 
@@ -371,7 +371,7 @@ Use `discardChanges=true` to automatically dismiss "Save?" dialogs when closing:
 window_management(action='close', handle='123456', discardChanges=true)
 ```
 
-**English Windows only** — detects English button text like "Don't Save".
+**English Windows only** â€” detects English button text like "Don't Save".
 
 ### Capabilities
 
@@ -388,9 +388,9 @@ window_management(action='close', handle='123456', discardChanges=true)
 
 ---
 
-## 📸 Screenshot Capture
+## ðŸ“¸ Screenshot Capture
 
-Capture screenshots on Windows with LLM-optimized defaults. **By default, screenshots include annotated element overlays** with numbered labels and structured element data — perfect for UI discovery.
+Capture screenshots on Windows with LLM-optimized defaults. **By default, screenshots include annotated element overlays** with numbered labels and structured element data â€” perfect for UI discovery.
 
 ### Actions
 
@@ -403,7 +403,7 @@ Capture screenshots on Windows with LLM-optimized defaults. **By default, screen
 
 | Target | Description | Additional Parameters |
 |--------|-------------|----------------------|
-| `app` | **Recommended** — Capture specific app window by name | Partial title match |
+| `app` | **Recommended** â€” Capture specific app window by name | Partial title match |
 | `primary_screen` | Capture primary monitor (default) | none |
 | `secondary_screen` | Capture secondary monitor (2-monitor setups) | none |
 | `monitor` | Capture specific monitor | `monitorIndex` |
