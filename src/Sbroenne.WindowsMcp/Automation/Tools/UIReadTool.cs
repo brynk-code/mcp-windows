@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.Versioning;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using Sbroenne.WindowsMcp.Assessment;
 using Sbroenne.WindowsMcp.Native;
 using Sbroenne.WindowsMcp.Tools;
 
@@ -49,6 +50,11 @@ public static partial class UIReadTool
         CancellationToken cancellationToken)
     {
         const string actionName = "read";
+
+        if (AssessmentInteractionGuard.BlocksRawBrowserInteraction("ui_read", RawInteractionKind.Read))
+        {
+            return AssessmentInteractionGuard.BlockedToolResult("ui_read", "Use assessment_screen_reading_snapshot.");
+        }
 
         if (string.IsNullOrWhiteSpace(windowHandle))
         {

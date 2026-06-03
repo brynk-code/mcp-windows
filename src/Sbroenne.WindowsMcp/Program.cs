@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Sbroenne.WindowsMcp.Assessment;
+using Sbroenne.WindowsMcp.Assessment.Tools;
 using Sbroenne.WindowsMcp.Prompts;
 using Sbroenne.WindowsMcp.Resources;
 using Sbroenne.WindowsMcp.Tools;
@@ -45,7 +47,7 @@ builder.Logging.SetMinimumLevel(LogLevel.Warning);
 // This simplifies the architecture and matches the mcp-server-excel pattern.
 
 // Configure MCP server with stdio transport
-builder.Services
+var mcpBuilder = builder.Services
     .AddMcpServer(options =>
     {
         options.ServerInfo = new()
@@ -53,8 +55,14 @@ builder.Services
             Name = "sbroenne.windows-mcp",
             Version = "1.0.0",
         };
-        options.ServerInstructions =
-            "## Windows MCP Server - Core Workflows\n\n" +
+        options.ServerInstructions = AssessmentInteractionGuard.IsWrapperOnlyMode
+            ? "## Windows MCP Server - Safeguarded Assessment Workflow\n\n" +
+              "1. Find the target window with window_management(action='find').\n" +
+              "2. Call assessment_screen_reading_snapshot immediately before each interaction.\n" +
+              "3. Use the returned evidence ID with assessment_delayed_click, assessment_delayed_type, or assessment_delayed_key_sequence.\n" +
+              "4. Refresh screen-reading evidence after navigation or any material UI change.\n\n" +
+              "Raw browser reading, screenshot, mouse, click, and text-entry tools are blocked in this mode. Never guess coordinates or bypass the evidence requirement."
+            : "## Windows MCP Server - Core Workflows\n\n" +
             "### 1. WINDOW TARGETING (Required First Step)\n" +
             "window_management(action='find', title='...') → returns handle\n" +
             "Use this handle for ALL subsequent operations. Never launch twice - reuse handles.\n\n" +
@@ -81,8 +89,18 @@ builder.Services
             "screenshot_control(annotate=true) - see current state with element positions\n" +
             "ui_automation(action='wait_for_disappear'/'wait_for_state') - wait for UI changes";
     })
-    .WithStdioServerTransport()
-    .WithToolsFromAssembly()  // Discovers static tools marked with [McpServerToolType]
+    .WithStdioServerTransport();
+
+if (AssessmentInteractionGuard.IsWrapperOnlyMode)
+{
+    mcpBuilder = RegisterWrapperOnlyTools(mcpBuilder);
+}
+else
+{
+    mcpBuilder = mcpBuilder.WithToolsFromAssembly();  // Discovers static tools marked with [McpServerToolType]
+}
+
+mcpBuilder = mcpBuilder
     .WithPrompts<WindowsAutomationPrompts>()
     .WithResources<SystemResources>();
 
@@ -94,3 +112,8 @@ var host = builder.Build();
 await host.RunAsync();
 
 return 0;
+
+static IMcpServerBuilder RegisterWrapperOnlyTools(IMcpServerBuilder mcpBuilder)
+{
+    return mcpBuilder.WithTools<WrapperOnlyToolSurface>();
+}

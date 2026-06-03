@@ -262,6 +262,7 @@ public sealed partial class UIAutomationService
             // Get properties - cached when tree walking/finding, current for actions
             string? name = fromCachedElement ? element.GetCachedName() : element.GetName();
             string? automationId = fromCachedElement ? element.GetCachedAutomationId() : element.GetAutomationId();
+            string? className = fromCachedElement ? element.GetCachedClassName() : element.GetClassName();
             string? controlType = fromCachedElement ? element.GetCachedControlTypeName() : element.GetControlTypeName();
             bool isEnabled = fromCachedElement
                 ? element.GetCachedIsEnabled()
@@ -269,12 +270,16 @@ public sealed partial class UIAutomationService
             bool isOffscreen = fromCachedElement
                 ? element.GetCachedIsOffscreen()
                 : element.CurrentIsOffscreen != 0;
+            bool isPassword = fromCachedElement
+                ? element.GetCachedIsPassword()
+                : element.IsPassword();
 
             var info = new UIElementInfo
             {
                 ElementId = elementId,
                 Name = name,
                 AutomationId = automationId,
+                ClassName = className,
                 ControlType = controlType,
                 BoundingRect = boundingRect,
                 MonitorRelativeRect = monitorRelativeRect,
@@ -283,7 +288,8 @@ public sealed partial class UIAutomationService
                 // Skip expensive pattern detection when tree walking/finding - patterns only
                 // needed when performing actions, not for discovery/navigation
                 SupportedPatterns = fromCachedElement ? [] : element.GetSupportedPatternNames(),
-                Value = fromCachedElement ? null : element.TryGetValue(),
+                Value = fromCachedElement || isPassword ? null : element.TryGetValue(),
+                IsPassword = isPassword,
                 ToggleState = fromCachedElement ? null : element.GetToggleState(),
                 IsEnabled = isEnabled,
                 IsOffscreen = isOffscreen,

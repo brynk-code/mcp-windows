@@ -3,6 +3,7 @@ using System.Runtime.Versioning;
 using System.Text.Json;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using Sbroenne.WindowsMcp.Assessment;
 using Sbroenne.WindowsMcp.Native;
 
 namespace Sbroenne.WindowsMcp.Tools;
@@ -70,6 +71,11 @@ public static partial class MouseControlTool
     {
         try
         {
+            if (IsBlockedRawMouseAction(action))
+            {
+                return AssessmentInteractionGuard.BlockedToolResult("mouse_control", "Use assessment_delayed_click with screen-reading evidence.");
+            }
+
             // Create a linked token source with the configured timeout
             using var timeoutCts = new CancellationTokenSource(WindowsToolsBase.TimeoutMs);
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
@@ -835,5 +841,19 @@ public static partial class MouseControlTool
     {
         PrimaryScreen,
         SecondaryScreen
+    }
+
+    private static bool IsBlockedRawMouseAction(MouseAction action)
+    {
+        var kind = action is MouseAction.Click or
+            MouseAction.DoubleClick or
+            MouseAction.RightClick or
+            MouseAction.MiddleClick or
+            MouseAction.Drag or
+            MouseAction.Scroll
+                ? RawInteractionKind.MouseClickLike
+                : RawInteractionKind.KeyboardHotkey;
+
+        return AssessmentInteractionGuard.BlocksRawBrowserInteraction("mouse_control", kind);
     }
 }

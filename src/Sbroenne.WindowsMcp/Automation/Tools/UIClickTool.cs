@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.Versioning;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using Sbroenne.WindowsMcp.Assessment;
 using Sbroenne.WindowsMcp.Tools;
 
 namespace Sbroenne.WindowsMcp.Automation.Tools;
@@ -46,6 +47,11 @@ public static partial class UIClickTool
         CancellationToken cancellationToken)
     {
         const string actionName = "click";
+
+        if (AssessmentInteractionGuard.BlocksRawBrowserInteraction("ui_click", RawInteractionKind.Click))
+        {
+            return AssessmentInteractionGuard.BlockedToolResult("ui_click", "Use assessment_delayed_click.");
+        }
 
         if (string.IsNullOrWhiteSpace(windowHandle))
         {

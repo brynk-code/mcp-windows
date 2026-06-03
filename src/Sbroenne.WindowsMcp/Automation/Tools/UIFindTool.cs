@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.Versioning;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using Sbroenne.WindowsMcp.Assessment;
 using Sbroenne.WindowsMcp.Tools;
 
 namespace Sbroenne.WindowsMcp.Automation.Tools;
@@ -59,6 +60,11 @@ public static partial class UIFindTool
         CancellationToken cancellationToken)
     {
         const string actionName = "find";
+
+        if (AssessmentInteractionGuard.BlocksRawBrowserInteraction("ui_find", RawInteractionKind.Find))
+        {
+            return AssessmentInteractionGuard.BlockedToolResult("ui_find", "Use assessment_screen_reading_snapshot.");
+        }
 
         if (string.IsNullOrWhiteSpace(windowHandle))
         {

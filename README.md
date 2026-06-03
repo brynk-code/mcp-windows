@@ -85,6 +85,28 @@ On first use, the plugin downloads the current standalone release into `plugin\b
 
 Full reference: [FEATURES.md](FEATURES.md)
 
+## Assessment Wrapper Mode
+
+Set `MCP_WINDOWS_WRAPPER_ONLY=1` to expose only the safeguarded assessment interaction surface for browser-visible reading, clicking, and typing:
+
+| Tool | Purpose |
+|------|---------|
+| `assessment_screen_reading_snapshot` | Creates the required visible screen-reading evidence record. |
+| `assessment_delayed_click` | Clicks only targets resolved from recent screen-reading evidence after the click delay. |
+| `assessment_delayed_type` | Types character-by-character from recent screen-reading evidence with human pacing and conservative typo policy. |
+
+In this mode `app`, `window_management`, and `file_save` remain available for setup and desktop file workflows. Raw browser interaction tools such as `ui_find`, `ui_read`, `screenshot_control`, `ui_click`, `ui_type`, `mouse_control`, and text-entry `keyboard_control` are not advertised through MCP discovery; if called directly in-process they return `raw_interaction_blocked`.
+
+Evidence is appended as JSONL under `%LOCALAPPDATA%\Sbroenne.WindowsMcp\evidence\YYYY-MM-DD.jsonl` by default. Sensitive typing records redact typed text and skip final value logging.
+
+Typing customization is live-configured from `typing-runtime-settings.json` in the
+publish directory, from `%LOCALAPPDATA%\Sbroenne.WindowsMcp`, or from the portable
+path supplied through `MCP_WINDOWS_TYPING_SETTINGS_FILE`.
+The delayed-typing wrapper reloads it on every action, so WPM, effective-WPM,
+assignment, subject, pause, typo-style, dry-run, and checkpoint tweaks do not require
+a rebuild after this settings-reader build is installed. The typing loop always cancels
+when focus leaves the original target window.
+
 ## ⚠️ Caution
 
 This MCP server controls your Windows desktop. Use responsibly.
