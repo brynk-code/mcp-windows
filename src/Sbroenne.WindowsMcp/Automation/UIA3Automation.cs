@@ -169,6 +169,7 @@ public sealed class UIA3Automation : IDisposable
         request.AddProperty(UIA3PropertyIds.IsOffscreen);
         request.AddProperty(UIA3PropertyIds.FrameworkId);
         request.AddProperty(UIA3PropertyIds.ClassName);
+        request.AddProperty(UIA3PropertyIds.IsPassword);
         request.AddProperty(UIA3PropertyIds.NativeWindowHandle);
         request.AddProperty(UIA3PropertyIds.RuntimeId);
 
@@ -255,6 +256,7 @@ internal static class UIA3PropertyIds
     internal const int ProcessId = 30002;
     internal const int HasKeyboardFocus = 30008;
     internal const int IsKeyboardFocusable = 30009;
+    internal const int IsPassword = 30019;
 
     // Pattern availability properties - O(1) way to check if patterns are supported
     // These enable LLM to know what actions are possible without expensive GetCurrentPattern calls

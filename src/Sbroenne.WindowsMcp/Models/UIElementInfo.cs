@@ -17,6 +17,11 @@ public sealed record UIElementInfo
     public string? AutomationId { get; init; }
 
     /// <summary>
+    /// UI framework class name (may be null).
+    /// </summary>
+    public string? ClassName { get; init; }
+
+    /// <summary>
     /// Human-readable name from accessibility tree.
     /// </summary>
     public string? Name { get; init; }
@@ -56,6 +61,11 @@ public sealed record UIElementInfo
     /// Current value for elements with ValuePattern (text fields, etc.).
     /// </summary>
     public string? Value { get; init; }
+
+    /// <summary>
+    /// Whether UI Automation marks the element as a password field.
+    /// </summary>
+    public bool IsPassword { get; init; }
 
     /// <summary>
     /// Current toggle state for elements with TogglePattern.

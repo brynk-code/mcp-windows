@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
 using ModelContextProtocol.Server;
+using Sbroenne.WindowsMcp.Assessment;
 using Sbroenne.WindowsMcp.Native;
 using Sbroenne.WindowsMcp.Serialization;
 using Sbroenne.WindowsMcp.Utilities;
@@ -48,6 +49,11 @@ public static partial class KeyboardControlTool
     {
         try
         {
+            if (IsBlockedRawKeyboardAction(action))
+            {
+                return AssessmentInteractionGuard.BlockedToolJson("keyboard_control", "Use assessment_delayed_type for text entry.");
+            }
+
             // Validate windowHandle is provided
             if (string.IsNullOrWhiteSpace(windowHandle))
             {
@@ -416,6 +422,15 @@ public static partial class KeyboardControlTool
     {
         NativeMethods.GetCursorPos(out var cursorPos);
         return WindowsToolsBase.ElevationDetector.IsTargetElevated(cursorPos.X, cursorPos.Y);
+    }
+
+    private static bool IsBlockedRawKeyboardAction(KeyboardAction action)
+    {
+        var kind = action is KeyboardAction.Type or KeyboardAction.Sequence
+            ? RawInteractionKind.KeyboardTextEntry
+            : RawInteractionKind.KeyboardHotkey;
+
+        return AssessmentInteractionGuard.BlocksRawBrowserInteraction("keyboard_control", kind);
     }
 
     private static async Task<KeyboardControlResult> AttachTargetWindowInfoAsync(KeyboardControlResult result, CancellationToken cancellationToken)

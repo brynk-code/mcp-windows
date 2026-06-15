@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Sbroenne.WindowsMcp.Assessment;
+using Sbroenne.WindowsMcp.Assessment.Tools;
 using Sbroenne.WindowsMcp.Prompts;
 using Sbroenne.WindowsMcp.Resources;
 using Sbroenne.WindowsMcp.Tools;
@@ -45,7 +47,7 @@ builder.Logging.SetMinimumLevel(LogLevel.Warning);
 // This simplifies the architecture and matches the mcp-server-excel pattern.
 
 // Configure MCP server with stdio transport
-builder.Services
+var mcpBuilder = builder.Services
     .AddMcpServer(options =>
     {
         options.ServerInfo = new()
@@ -81,8 +83,18 @@ builder.Services
             "screenshot_control(annotate=true) - see current state with element positions\n" +
             "ui_automation(action='wait_for_disappear'/'wait_for_state') - wait for UI changes";
     })
-    .WithStdioServerTransport()
-    .WithToolsFromAssembly()  // Discovers static tools marked with [McpServerToolType]
+    .WithStdioServerTransport();
+
+if (AssessmentInteractionGuard.IsWrapperOnlyMode)
+{
+    mcpBuilder = RegisterWrapperOnlyTools(mcpBuilder);
+}
+else
+{
+    mcpBuilder = mcpBuilder.WithToolsFromAssembly();  // Discovers static tools marked with [McpServerToolType]
+}
+
+mcpBuilder = mcpBuilder
     .WithPrompts<WindowsAutomationPrompts>()
     .WithResources<SystemResources>();
 
@@ -94,3 +106,8 @@ var host = builder.Build();
 await host.RunAsync();
 
 return 0;
+
+static IMcpServerBuilder RegisterWrapperOnlyTools(IMcpServerBuilder mcpBuilder)
+{
+    return mcpBuilder.WithTools<WrapperOnlyToolSurface>();
+}

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
 using ModelContextProtocol.Server;
+using Sbroenne.WindowsMcp.Assessment;
 
 namespace Sbroenne.WindowsMcp.Tools;
 
@@ -82,6 +83,11 @@ public static partial class ScreenshotControlTool
     {
         try
         {
+            if (AssessmentInteractionGuard.BlocksRawBrowserInteraction("screenshot_control", RawInteractionKind.Screenshot))
+            {
+                return AssessmentInteractionGuard.BlockedToolJson("screenshot_control", "Use assessment_screen_reading_snapshot.");
+            }
+
             // Parse action
             var screenshotAction = ParseAction(action);
             if (screenshotAction == null)

@@ -75,10 +75,14 @@ public class MouseClickTests : IDisposable
         Assert.True(clickReceived, "Test harness did not receive the button click");
     }
 
-    [Fact]
+    [SkippableFact]
     [Trait("Category", "RequiresDesktop")]
     public void ElevationDetector_CanDetectElevatedProcessTarget()
     {
+        Skip.If(
+            _elevationDetector.IsProcessElevated((uint)Environment.ProcessId),
+            "The test harness runs in the current test process; this assertion only applies to non-elevated test runs.");
+
         // Arrange - test against the known non-elevated test window
         var (testX, testY) = _fixture.GetTestWindowCenter();
 

@@ -14,7 +14,12 @@ public sealed partial class UIAutomationService
     /// <summary>
     /// Default timeout for waiting for dialogs to appear after Ctrl+S.
     /// </summary>
-    private static readonly TimeSpan SaveDialogTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan SaveDialogTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// Default timeout for waiting for the target application to finish writing the file.
+    /// </summary>
+    private static readonly TimeSpan SaveCompletionTimeout = TimeSpan.FromSeconds(5);
 
     /// <summary>
     /// Polling interval for dialog detection retry loop.
@@ -899,6 +904,15 @@ public sealed partial class UIAutomationService
             if (!string.IsNullOrWhiteSpace(filePath))
             {
                 filePath = Path.GetFullPath(filePath);
+                var directory = Path.GetDirectoryName(filePath);
+                if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+                {
+                    return UIAutomationResult.CreateFailure(
+                        "save",
+                        UIAutomationErrorType.PathError,
+                        $"Save failed: Directory does not exist: {directory}. Create the directory first or use an existing path.",
+                        CreateDiagnostics(stopwatch));
+                }
             }
 
             // Step 1: Focus the target window (FlaUI/White pattern)
@@ -932,7 +946,24 @@ public sealed partial class UIAutomationService
                     }
 
                     // Wait for dialog to close (completion detection - White pattern)
-                    await WaitForDialogCloseAsync(dialog.Value.element, cancellationToken);
+                    var dialogClosed = await WaitForDialogCloseAsync(dialog.Value.element, cancellationToken);
+                    if (!dialogClosed)
+                    {
+                        return UIAutomationResult.CreateFailure(
+                            "save",
+                            UIAutomationErrorType.Timeout,
+                            "Save dialog did not close after confirming the file path.",
+                            CreateDiagnostics(stopwatch));
+                    }
+
+                    if (!await WaitForSavedFileAsync(filePath, cancellationToken))
+                    {
+                        return UIAutomationResult.CreateFailure(
+                            "save",
+                            UIAutomationErrorType.Timeout,
+                            $"Save dialog closed, but the file was not created at: {filePath}",
+                            CreateDiagnostics(stopwatch));
+                    }
                 }
                 else
                 {
@@ -1273,7 +1304,7 @@ public sealed partial class UIAutomationService
     /// <summary>
     /// Waits for a dialog to close (White Framework pattern: WaitWhileBusy).
     /// </summary>
-    private async Task WaitForDialogCloseAsync(UIA.IUIAutomationElement dialog, CancellationToken cancellationToken)
+    private async Task<bool> WaitForDialogCloseAsync(UIA.IUIAutomationElement dialog, CancellationToken cancellationToken)
     {
         var deadline = DateTime.UtcNow + SaveDialogTimeout;
 
@@ -1299,11 +1330,35 @@ public sealed partial class UIAutomationService
 
             if (!stillExists)
             {
-                return;
+                return true;
             }
 
             await Task.Delay(SaveDialogPollInterval, cancellationToken);
         }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Waits for the application that owns the Save dialog to finish writing the requested file.
+    /// </summary>
+    private static async Task<bool> WaitForSavedFileAsync(string filePath, CancellationToken cancellationToken)
+    {
+        var deadline = DateTime.UtcNow + SaveCompletionTimeout;
+
+        while (DateTime.UtcNow < deadline)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (File.Exists(filePath))
+            {
+                return true;
+            }
+
+            await Task.Delay(SaveDialogPollInterval, cancellationToken);
+        }
+
+        return File.Exists(filePath);
     }
 
     /// <summary>

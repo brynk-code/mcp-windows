@@ -100,6 +100,18 @@ public sealed class KeyboardInputService : IDisposable
     }
 
     /// <summary>
+    /// Types a single character without chunking or post-input batching delays.
+    /// </summary>
+    /// <param name="character">The character to type.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The keyboard result.</returns>
+    public Task<KeyboardControlResult> TypeCharacterAsync(char character, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(TypeChunk(character.ToString()));
+    }
+
+    /// <summary>
     /// Types a single chunk of text using KEYEVENTF_UNICODE.
     /// </summary>
     /// <param name="chunk">The text chunk to type.</param>

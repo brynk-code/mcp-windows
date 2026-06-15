@@ -63,6 +63,25 @@ public sealed class MouseInputService
         NativeMethods.GetCursorPos(out var finalPos);
         var finalPosition = new Coordinates(finalPos.X, finalPos.Y);
 
+        if (Math.Abs(finalPosition.X - x) > 1 || Math.Abs(finalPosition.Y - y) > 1)
+        {
+            // Some desktop configurations mis-map absolute SendInput coordinates on
+            // negative virtual-screen monitors. SetCursorPos uses screen coordinates
+            // directly and is reliable for the already-validated target point.
+            if (!NativeMethods.SetCursorPos(x, y))
+            {
+                var error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+                var (errorCode, errorMessage) = MapSendInputError(error);
+                return Task.FromResult(MouseControlResult.CreateFailure(
+                    errorCode,
+                    errorMessage,
+                    screenBounds));
+            }
+
+            NativeMethods.GetCursorPos(out finalPos);
+            finalPosition = new Coordinates(finalPos.X, finalPos.Y);
+        }
+
         return Task.FromResult(MouseControlResult.CreateSuccess(finalPosition, screenBounds));
     }
 
